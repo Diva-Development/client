@@ -2058,7 +2058,8 @@ var LavalinkNode = class {
       if (!player) return;
       if (typeof data.playerOptions.paused !== "undefined") {
         player.paused = data.playerOptions.paused;
-        player.playing = !data.playerOptions.paused;
+        const requestTrack = data.playerOptions.track;
+        player.playing = !data.playerOptions.paused && !!(player.queue.current || requestTrack?.encoded || requestTrack?.identifier);
       }
       if (typeof data.playerOptions.position === "number") {
         player.lastPosition = data.playerOptions.position;
@@ -2629,6 +2630,7 @@ var LavalinkNode = class {
     this.NodeManager.LavalinkManager.emit("deleteMessage", player, player.get("message") || null);
     player.queue.current = null;
     player.playing = false;
+    player.paused = false;
     player.set("internal_stopPlaying", void 0);
     if (this.NodeManager.LavalinkManager.options?.advancedOptions?.enableDebugEvents) {
       this.NodeManager.LavalinkManager.emit("debug", "QueueEnded" /* QueueEnded */, {

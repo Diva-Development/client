@@ -992,7 +992,8 @@ export class LavalinkNode {
 
             if (typeof data.playerOptions.paused !== "undefined") {
                 player.paused = data.playerOptions.paused;
-                player.playing = !data.playerOptions.paused;
+                const requestTrack = data.playerOptions.track;
+                player.playing = !data.playerOptions.paused && !!(player.queue.current || requestTrack?.encoded || requestTrack?.identifier);
             }
 
             if (typeof data.playerOptions.position === "number") {
@@ -1670,6 +1671,7 @@ export class LavalinkNode {
         // add previous track to the queue!
         player.queue.current = null;
         player.playing = false;
+        player.paused = false;
         player.set("internal_stopPlaying", undefined);
 
         if (this.NodeManager.LavalinkManager.options?.advancedOptions?.enableDebugEvents) {
